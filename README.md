@@ -9,3 +9,5 @@ Privacy policy: [https://bukora-privacy.felinecord7.chatgpt.site](https://bukora
 Settings opens this HTTPS page in a nonpersistent WKWebView with JavaScript disabled, restricted to its configured host. The bundled copy is shown if the request fails; readers can also select Offline copy. Core app records stay on-device. Release does not ship demo data.
 
 App Store screenshots (5 original PNGs): [Desktop screenshot folder](../../App%20Store%20Screenshots%20-%2029.12.2026/Bukora).
+
+Visual refresh: #0D1B3E navy, #D4AF37 gold, #9B111E ruby; a unique initial-letter AppIcon and light derived surfaces keep text legible. Updated native iPhone screenshots are in the separate desktop screenshot folder linked above.

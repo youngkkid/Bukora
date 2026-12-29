@@ -20,7 +20,7 @@ struct EntryEditor:View {
  if guides{Text(hint).font(.subheadline)}
  Text("Name").font(.headline); TextField("Name",text:$name).textFieldStyle(.roundedBorder).focused($active).accessibilityIdentifier("recordName")
  ForEach(specs.indices,id:\.self){i in VStack(alignment:.leading,spacing:5){Text(specs[i].label).font(.headline);TextField(specs[i].label,text:$values[i]).keyboardType(specs[i].whole ? .numberPad:.decimalPad).textFieldStyle(.roundedBorder).focused($active).accessibilityIdentifier("value\(i)")
- if let x=val(i),!specs[i].bounds.contains(x) || (specs[i].whole && x.rounded() != x){Text("Enter \(f(specs[i].bounds.lowerBound,3)) to \(f(specs[i].bounds.upperBound,3))\(specs[i].whole ? " (whole numbers)":"").").font(.caption).foregroundStyle(.red)}}}
+ if let x=val(i),!specs[i].bounds.contains(x) || (specs[i].whole && x.rounded() != x){Text("Enter \(f(specs[i].bounds.lowerBound,3)) to \(f(specs[i].bounds.upperBound,3))\(specs[i].whole ? " (whole numbers)":"").").font(.caption).foregroundStyle(t.signal)}}}
  Text("Notes").font(.headline);TextField("Optional notes",text:$note,axis:.vertical).lineLimit(2...5).textFieldStyle(.roundedBorder).focused($active).accessibilityIdentifier("note")
  }.padding(20)}.scrollDismissesKeyboard(.interactively).background(t.paper).foregroundStyle(t.ink).toolbar{
  ToolbarItem(placement:.cancellationAction){Button("Cancel"){close()}}

@@ -54,15 +54,15 @@ struct Ledger: Codable {
 extension Color {init(hex:UInt32) {self.init(red:Double((hex>>16)&255)/255,green:Double((hex>>8)&255)/255,blue:Double(hex&255)/255)}}
 struct Theme {
  var name:String;var symbol:String;var eyebrow:String;var slogan:String;var intro:String
- var ink:Color;var paper:Color;var pop:Color;var wash:Color
+ var ink:Color;var paper:Color;var pop:Color;var wash:Color;var signal:Color
 }
 struct IntroView: View {
  let t:Theme;let begin:()->Void;var demo:(()->Void)?=nil
  @Environment(\.accessibilityReduceMotion) var quiet;@State var revealed=false
  var body:some View {
   ScrollView{VStack(alignment:.leading,spacing:22){
-   Image(systemName:t.symbol).font(.system(size:72,weight:.light)).foregroundStyle(t.pop).padding(.top,40).accessibilityHidden(true)
-   Text(t.eyebrow.uppercased()).font(.caption.monospaced().bold()).tracking(2)
+   Image(systemName:t.symbol).font(.system(size:72,weight:.light)).foregroundStyle(t.signal).padding(.top,40).accessibilityHidden(true)
+   Text(t.eyebrow.uppercased()).font(.caption.monospaced().bold()).tracking(2).foregroundStyle(t.signal)
    Text(t.name).font(.system(size:54,weight:.black,design:.rounded)).minimumScaleFactor(0.65)
    Text(t.slogan).font(.largeTitle.bold());Text(t.intro).font(.title3).fixedSize(horizontal:false,vertical:true)
    Button("Get started",action:begin).buttonStyle(.borderedProminent).tint(t.ink).foregroundStyle(t.paper).controlSize(.large).accessibilityIdentifier("begin")
