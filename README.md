@@ -4,4 +4,6 @@ Open Bukora.xcodeproj in Xcode. Select the Bukora scheme and an iPhone simulator
 
 All functionality stays on-device. Review Privacy policy under Settings. See SPEC.md and QA.md.
 
-In Bukora/PolicyConfiguration.plist, set PublisherPrivacyHTTPS to a verified publisher policy URL when available. It is intentionally empty now. Settings shows the bundled privacy page offline; only a configured HTTPS host is allowed. Release has no demo data. Debug offers an optional example; previews use isolated temporary storage.
+Privacy policy: [https://bukora-privacy.felinecord7.chatgpt.site](https://bukora-privacy.felinecord7.chatgpt.site)
+
+Settings opens this HTTPS page in a nonpersistent WKWebView with JavaScript disabled, restricted to its configured host. The bundled copy is shown if the request fails; readers can also select Offline copy. Core app records stay on-device. Release does not ship demo data.
