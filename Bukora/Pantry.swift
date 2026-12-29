@@ -1,10 +1,11 @@
 import SwiftUI
 let pt=Theme(name:"Bukora",symbol:"takeoutbag.and.cup.and.straw.fill",eyebrow:"Pantry dispatch",slogan:"Give your shelf a plan.",intro:"Track what is left in each batch, find the ingredients that need using first, and reserve enough for your next meal.",ink:Color(hex:0x173c30),paper:Color(hex:0xf8f8e7),pop:Color(hex:0xe7d452),wash:Color(hex:0xd9e8ca))
 let recordFields=[FieldSpec("Amount on hand · grams",0,100000,480),FieldSpec("Per portion · grams",1,5000,80),FieldSpec("Use within days of entry",0,1000,7,true)]
-struct PantryCalc { let r:Record;init(_ r:Record){self.r=r};var grams:Double{r.numbers[0]};var per:Double{r.numbers[1]};var portions:Int{Int(floor(grams/per))};func required(_ people:Int)->Double{max(0,Double(people)*per-grams)}
+struct PantryCalc { let r:Record;init(_ r:Record){self.r=r};var grams:Double{r.numbers[0]};var per:Double{r.numbers[1]};var portions:Int{Int(floor((grams/per).nextUp))};func required(_ people:Int)->Double{let d=Double(people)*per-grams;return d <= max(grams,1).ulp*4 ? 0:max(0,d)}
  var deadline:Date{Calendar.current.date(byAdding:.day,value:Int(r.numbers[2]),to:Calendar.current.startOfDay(for:r.anchor)) ?? r.anchor}
  var days:Int{Calendar.current.dateComponents([.day],from:Calendar.current.startOfDay(for:Date()),to:deadline).day ?? 0}
  var tick:String{days<0 ? "\(abs(days))d past plan":days==0 ? "Today":"\(days)d left"}
+ var overbooked:Int{max(0,booked-portions)}
  var booked:Int {r.tags.reduce(0){$0+(Int($1.components(separatedBy:"|").first ?? "") ?? 0)}}
 }
 @main struct BukoraApp:App{@UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate;var body:some Scene{WindowGroup{StudioAppRoot(theme:pt){PantryHome()}}}}
@@ -37,11 +38,11 @@ struct PortionBench:View{@EnvironmentObject var s:Studio;let id:UUID;@State var 
  Text(p.required(people)==0 ? "You have enough. After cooking: "+f(p.grams-Double(people)*p.per)+" g.":"Short by "+f(p.required(people))+" g.")
  Text("Your shelf currently holds \(p.portions) complete portions. Reservations are shown separately on the meal board.").font(.callout)}.padding(20)}}.background(pt.paper).foregroundStyle(pt.ink)}}
 struct MealBoard:View{@EnvironmentObject var s:Studio;let id:UUID;@State var meal="";@State var portions=2;@FocusState var keyboard:Bool
- var body:some View{ScrollView{if let r=s.entry(id){let p=PantryCalc(r);VStack(alignment:.leading,spacing:15){SheetTitle(eyebrow:"Kitchen plan",title:"Meal board");Text("\(p.booked) portions reserved • \(max(0,p.portions-p.booked)) available").bold();TextField("Meal name",text:$meal).textFieldStyle(.roundedBorder).focused($keyboard).accessibilityIdentifier("mealName");Stepper("\(portions) portions",value:$portions,in:1...100)
+ var body:some View{ScrollView{if let r=s.entry(id){let p=PantryCalc(r);VStack(alignment:.leading,spacing:15){SheetTitle(eyebrow:"Kitchen plan",title:"Meal board");Text("\(p.booked) portions reserved • \(max(0,p.portions-p.booked)) available").bold();if p.overbooked>0{Text("Reserved portions exceed current stock by \(p.overbooked). Cancel a plan or update the stock before cooking.").font(.callout.bold())};TextField("Meal name",text:$meal).textFieldStyle(.roundedBorder).focused($keyboard).accessibilityIdentifier("mealName");Stepper("\(portions) portions",value:$portions,in:1...100)
  Button("Reserve portions"){let name=meal.trimmingCharacters(in:.whitespacesAndNewlines);var next=r;next.tags.append("\(portions)|"+name);if s.save(next){meal="";keyboard=false}}.buttonStyle(.borderedProminent).tint(pt.ink).foregroundStyle(pt.paper).accessibilityIdentifier("reserve").disabled(meal.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty || portions+p.booked>p.portions)
  if r.tags.isEmpty{Label("No meals reserved. Plan a meal above, then mark it cooked when the stock has actually been used.",systemImage:"takeoutbag.and.cup.and.straw").font(.callout).padding().background(pt.wash,in:RoundedRectangle(cornerRadius:12))}
  ForEach(Array(r.tags.enumerated()),id:\.offset){i,tag in let parts=tag.split(separator:"|",maxSplits:1);let amount=Int(parts.first ?? "0") ?? 0
- VStack(alignment:.leading,spacing:8){Text(String(parts.last ?? "Meal")).font(.headline);Text("\(amount) portions · "+f(Double(amount)*p.per)+" g");HStack{Button("Cooked"){var next=r;next.tags.remove(at:i);next.numbers[0]-=Double(amount)*p.per;next.count+=1;_ = s.change{l in if let j=l.entries.firstIndex(where:{$0.id==id}){l.entries[j]=next;l.marked+=1}}}.disabled(Double(amount)*p.per>p.grams);Button("Cancel plan"){var next=r;next.tags.remove(at:i);_=s.save(next)}}}.padding().background(pt.wash,in:RoundedRectangle(cornerRadius:12))}
+ VStack(alignment:.leading,spacing:8){Text(String(parts.last ?? "Meal")).font(.headline);Text("\(amount) portions · "+f(Double(amount)*p.per)+" g");HStack{Button("Cooked"){var next=r;next.tags.remove(at:i);next.numbers[0]=max(0,next.numbers[0]-Double(amount)*p.per);next.count+=1;_ = s.change{l in if let j=l.entries.firstIndex(where:{$0.id==id}){l.entries[j]=next;l.marked+=1}}}.disabled(p.required(amount)>0);Button("Cancel plan"){var next=r;next.tags.remove(at:i);_=s.save(next)}}}.padding().background(pt.wash,in:RoundedRectangle(cornerRadius:12))}
  }.padding(20)}}.background(pt.paper).foregroundStyle(pt.ink)}}
 #Preview{PantryHome().environmentObject(Studio())}
 
